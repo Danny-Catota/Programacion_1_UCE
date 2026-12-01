@@ -20,9 +20,13 @@ export class Productos {
   categoriaSeleccionada = '';
   ordenAscendente = true;
 
-  constructor() { this.recargar(); }
+  constructor() {
+    this.recargar();
+  }
 
-  recargar(): void { this.productos = this.servicio.listar(); }
+  recargar(): void {
+    this.servicio.listar().subscribe(lista => (this.productos = lista));
+  }
 
   get categorias(): string[] {
     return [...new Set(this.productos.map(p => p.categoria))];
@@ -32,10 +36,13 @@ export class Productos {
     const texto = this.filtro.toLowerCase().trim();
     const filtrados = this.productos.filter(p => {
       const coincideNombre = p.nombre.toLowerCase().includes(texto);
-      const coincideCategoria = this.categoriaSeleccionada === '' || p.categoria === this.categoriaSeleccionada;
+      const coincideCategoria =
+        this.categoriaSeleccionada === '' || p.categoria === this.categoriaSeleccionada;
       return coincideNombre && coincideCategoria;
     });
-    return filtrados.sort((a, b) => this.ordenAscendente ? a.precio - b.precio : b.precio - a.precio);
+    return filtrados.sort((a, b) =>
+      this.ordenAscendente ? a.precio - b.precio : b.precio - a.precio
+    );
   }
 
   get valorTotal(): number {
@@ -46,12 +53,16 @@ export class Productos {
     return this.productos.filter(p => p.stock < 5).length;
   }
 
-  cambiarOrden(): void { this.ordenAscendente = !this.ordenAscendente; }
-  irEditar(id: number): void { this.router.navigate(['/productos/editar', id]); }
+  cambiarOrden(): void {
+    this.ordenAscendente = !this.ordenAscendente;
+  }
+
+  irEditar(id: number): void {
+    this.router.navigate(['/productos/editar', id]);
+  }
 
   eliminar(id: number): void {
     if (!confirm('¿Eliminar este producto?')) return;
-    this.servicio.eliminar(id);
-    this.recargar();
+    this.servicio.eliminar(id).subscribe(() => this.recargar());
   }
 }

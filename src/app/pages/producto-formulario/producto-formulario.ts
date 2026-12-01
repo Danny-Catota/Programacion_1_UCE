@@ -19,17 +19,30 @@ export class ProductoFormulario {
   error = '';
 
   formulario = new FormGroup({
-    nombre: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.minLength(2)] }),
-    categoria: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    precio: new FormControl(1, { nonNullable: true, validators: [Validators.required, Validators.min(0.01)] }),
-    stock: new FormControl(0, { nonNullable: true, validators: [Validators.required, Validators.min(0)] })
+    nombre: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(2)]
+    }),
+    categoria: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    precio: new FormControl(1, {
+      nonNullable: true,
+      validators: [Validators.required, Validators.min(0.01)]
+    }),
+    stock: new FormControl(0, {
+      nonNullable: true,
+      validators: [Validators.required, Validators.min(0)]
+    })
   });
 
   constructor() {
     if (this.editando) {
-      const producto = this.servicio.buscar(this.id);
-      if (producto) this.formulario.patchValue(producto);
-      else this.error = 'El producto no existe.';
+      this.servicio.buscar(this.id).subscribe({
+        next: producto => this.formulario.patchValue(producto),
+        error: () => (this.error = 'El producto no existe.')
+      });
     }
   }
 
@@ -38,9 +51,12 @@ export class ProductoFormulario {
       this.formulario.markAllAsTouched();
       return;
     }
+
     const datos = this.formulario.getRawValue();
-    if (this.editando) this.servicio.actualizar(this.id, datos);
-    else this.servicio.crear(datos);
-    this.router.navigate(['/productos']);
+    const peticion = this.editando
+      ? this.servicio.actualizar(this.id, datos)
+      : this.servicio.crear(datos);
+
+    peticion.subscribe(() => this.router.navigate(['/productos']));
   }
 }
